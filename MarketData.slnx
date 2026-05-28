@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MarketData.Application/MarketData.Application.csproj" />
+    <Project Path="src/MarketData.Domain/MarketData.Domain.csproj" />
+    <Project Path="src/MarketData.Infrastructure/MarketData.Infrastructure.csproj" />
+    <Project Path="src/MarketData.MockExchangeHost/MarketData.MockExchangeHost.csproj" />
+    <Project Path="src/MarketData.Presentation.Api/MarketData.Presentation.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MarketData.Application.Tests/MarketData.Application.Tests.csproj" />
+    <Project Path="tests/MarketData.ArchitectureTests/MarketData.ArchitectureTests.csproj" />
+    <Project Path="tests/MarketData.Domain.Tests/MarketData.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
