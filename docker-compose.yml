@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: marketdata
+      POSTGRES_USER: marketdata
+      POSTGRES_PASSWORD: marketdata
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketdata -d marketdata"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mock-exchange:
+    build:
+      context: .
+      dockerfile: src/MarketData.MockExchangeHost/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "7001:8080"
+
+  api:
+    build:
+      context: .
+      dockerfile: src/MarketData.Presentation.Api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__MarketData: Host=postgres;Port=5432;Database=marketdata;Username=marketdata;Password=marketdata
+      Ingestion__Sources__0__Source: binance-like
+      Ingestion__Sources__0__WebSocketUrl: ws://mock-exchange:8080/ws/binance
+      Ingestion__Sources__0__Enabled: true
+      Ingestion__Sources__1__Source: kraken-like
+      Ingestion__Sources__1__WebSocketUrl: ws://mock-exchange:8080/ws/kraken
+      Ingestion__Sources__1__Enabled: true
+      Ingestion__Sources__2__Source: coinbase-like
+      Ingestion__Sources__2__WebSocketUrl: ws://mock-exchange:8080/ws/coinbase
+      Ingestion__Sources__2__Enabled: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-exchange:
+        condition: service_started
+    ports:
+      - "8080:8080"
